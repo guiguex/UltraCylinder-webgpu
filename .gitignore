@@ -4,3 +4,5 @@ package-lock.json
 *.sum
 capacitor.config.ts
 *.exe
+/node_modules
+*.lock
