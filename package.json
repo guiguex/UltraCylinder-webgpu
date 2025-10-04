@@ -1,0 +1,33 @@
+{
+  "name": "ultracylinder-bun-frame",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun run --hot src/server.ts",
+    "start": "bun run src/server.ts"
+  },
+  "dependencies": {
+    "@elysiajs/cors": "^1.3.3",
+    "@elysiajs/static": "^1.3.0",
+    "@napi-rs/canvas": "^0.1.78",
+    "elysia": "^1.3.21",
+    "node-forge": "^1.3.1",
+    "zod": "^4.1.5"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^7.4.3",
+    "@capacitor/core": "^7.4.3",
+    "@tauri-apps/cli": "^2.8.4",
+    "typescript": "^5.9.2"
+  },
+  "scripts": {
+    "build:web": "bun tsc -p tsconfig.front.json",
+    "android:sync": "npx cap sync android",
+    "android:open": "npx cap open android",
+    "android:run": "npx cap run android",
+    "android:debug": "cd android && gradlew.bat assembleDebug",
+    "android:release": "cd android && gradlew.bat assembleRelease"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "App3D",
+  "outputfilename": "App3D",
+  "author": { "name": "JOHN", "email": "", "url": "" },
+  "copyright": "Johnny",
+  "version": "0.1.0",
+
+  "frontend": {
+    "dir": ".",
+    "install": "",
+    "build": "bun build src/fe/webapp.ts --outdir=public --minify --sourcemap=none --format=esm --target=es2020 --splitting"
+  },
+
+  "build": {
+    "platforms": ["windows"],
+    "assetsdir": "public",
+    "ldflags": ["-s", "-w", "-trimpath"],
+    "tags": [],
+    "gcflags": [],
+    "environment": []
+  },
+
+  "dev": { "frontendDevServerURL": "" }
+}

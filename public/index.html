@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <title>UltraCylinder</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="theme-color" content="#1F2126">
+  <meta name="mobile-web-app-capable" content="yes">
+
+  <link href="./style.css" rel="stylesheet" />
+  <link rel="stylesheet" href="./mobile.css" media="(max-width:700px), (pointer:coarse)">
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="icon" href="./icons/icon-192.png" sizes="192x192">
+  <link rel="modulepreload" href="./app.js">  
+
+  <!-- 
+  <script src="https://cdn.babylonjs.com/babylon.js"></script> 
+  <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <script src="https://unpkg.com/preact@10.19.3/dist/preact.umd.js"></script>
+  <script src="https://unpkg.com/preact@10.19.3/hooks/dist/hooks.umd.js"></script> -->
+
+</head>
+<body>
+  <header class="topbar" x-data="{open:false}" @keydown.window.escape="open=false">
+    <h1>UltraCylinder</h1>
+    <div id="hud" class="muted"></div>
+    <div id="topbar-actions"></div> <!-- Preact montera ici -->
+  </header>
+  <aside id="drawer" class="drawer" x-show="open" x-transition.opacity @click.self="open=false">
+  </aside>
+  <main class="layout">
+    <!-- Colonne paramètres -->
+    <section class="card">
+      <h2 class="sec">Série & Dimensions</h2>
+      <div class="row"><label for="series">Série</label><select id="series"></select></div>
+      <div class="row"><label for="bore">Alésage</label><select id="bore"></select></div>
+	  <!-- Série & Dimensions : Course/Tige avec stepper -->
+	  <div class="row two">
+	    <div>
+		  <label for="stroke">Course (in)</label>
+		  <div class="input-stepper">
+		    <button class="step" data-delta="-1" aria-label="Diminuer">–</button>
+		    <input id="stroke" type="number" step="1" min="1" max="120" inputmode="decimal">
+		    <button class="step" data-delta="1" aria-label="Augmenter">+</button>
+		  </div>
+	    </div>
+	    <div>
+		  <label for="rod">Tige (in)</label>
+		  <div class="input-stepper">
+		    <button class="step" data-delta="-0.125" aria-label="Diminuer">–</button>
+		    <input id="rod" type="number" step="0.125" min="0.25" max="2.375" inputmode="decimal">
+		    <button class="step" data-delta="0.125" aria-label="Augmenter">+</button>
+		  </div>
+	    </div>
+	  </div>
+
+
+      <div class="info">
+        <div>Port / Goupille / Pression</div>
+        <div id="portPinWp" class="muted">—</div>
+      </div>
+
+
+	  <div class="row tree">
+	    <div>
+		  <div class="range-row">
+			<label>Extension de tige</label>
+		    <input id="extend" type="range" min="0" max="1" step="0.01" aria-describedby="extendOut" />
+		    <output id="extendOut" for="extend">0%</output>
+		  </div>
+	    </div>			
+	  </div>
+
+
+
+      <h2 class="sec">Accessoires</h2>
+      <div class="grid3">
+        <label><input type="checkbox" id="acc_base_clevis"> Base : Clevis</label>
+        <label><input type="checkbox" id="acc_base_trunnion"> Base : Trunnion</label>
+		<label><input type="checkbox" id="acc_base_cross_tube"> Base : Cross‑tube</label>		
+        <label><input type="checkbox" id="acc_rod_eye"> Tige : Œil</label>
+        <label><input type="checkbox" id="acc_rod_clevis"> Tige : Clevis</label>
+        <label><input type="checkbox" id="acc_port_npt"> Port NPT</label>
+        <label><input type="checkbox" id="acc_ports_orb_90"> Ports ORB à 90°</label>
+        <label><input type="checkbox" id="acc_port_sae_flange"> Port : SAE 4‑boulons</label>
+		<label><input type="checkbox" id="acc_sensor_top"> Capteur haut</label>		
+		<label><input type="checkbox" id="acc_grease_zerk"> Graisseur</label>		
+      </div>
+
+	  <h2 class="sec mt-lg">Matériau & Poids</h2>
+      <div class="row"><label for="mat">Matériau</label><select id="mat"></select></div>
+      <div class="row"><label for="rho">Densité (kg/m³)</label><input id="rho" type="number" step="10" min="100" max="30000" /></div>
+      <div class="row"><label for="rod_allow">Réserve tige interne (in)</label><input id="rod_allow" type="number" step="0.25" min="0" max="120" /></div>
+    </section>
+
+    <!-- Dérivés -->
+    <section class="card">
+			<div>
+				<h2 class="sec">Dérivés & Dimensions</h2>
+				<div id="derived" class="mono" role="status" aria-live="polite"></div>
+			</div>
+			<div class="nxctl" style="display:flex; gap:.7rem; align-items:center;">
+				<button id="btnSavePreset" type="button" class="btn">Save preset</button>
+				<button id="btnExportJSON" type="button" class="btn">Export JSON (NX)</button>
+			</div>			
+    </section>
+
+    <!-- Viewer -->
+    <section class="card viewer">
+		<div class="headrow">
+		  <h2 class="sec">Vue 3D</h2>
+		  <div class="colorctl">
+			<label for="color">Couleur</label>
+			<input id="color" type="color" />
+		  </div>
+		</div>
+	  <div id="viewWrap" class="viewerWrap">
+	    <canvas id="babylonCanvas"></canvas>
+	    <div id="dimHud" class="dimHud"></div>
+	  </div>
+    </section>
+  </main>
+  <script defer src="./js/preact.umd.js"></script>
+  <script defer src="./js/hooks.umd.js"></script>
+
+  <script defer src="./webapp.js"></script>
+  
+  <script type="module" defer src="./bootstrap.js"></script>
+  
+  <script defer src="./mobile.js"></script>
+  <script>
+    // Active le SW seulement quand on est en HTTP/HTTPS (PWA web)
+    const isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());	
+    if (!isNative && 'serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
+      navigator.serviceWorker.register("./sw.js").catch(console.error);
+    }
+  </script>
+
+</body>
+</html>

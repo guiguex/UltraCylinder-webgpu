@@ -1,0 +1,6 @@
+*.bat
+package-lock.json
+*.mod
+*.sum
+capacitor.config.ts
+*.exe
