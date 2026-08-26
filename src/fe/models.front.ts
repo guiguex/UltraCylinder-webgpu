@@ -1,3 +1,5 @@
+// D:\Applications\webapp\src\fe\models.front.ts
+// extrait frontend SANS zod, pur TS/ESM
 import type { Spec, Derived, Series } from "./global";
 
 export const LB_PER_KG = 2.20462262185;
@@ -34,6 +36,7 @@ export const SERIES_DB: Record<string, { min_retracted_extra:number }> = {
   HTH: { min_retracted_extra: 11 },
   HCL: { min_retracted_extra: 10 },
   HBU: { min_retracted_extra: 12 },
+  // alias UI existants (tes <select> utilisent HC/HD)
   HC:  { min_retracted_extra: 10 },
   HD:  { min_retracted_extra: 11 },
 };
@@ -49,11 +52,12 @@ export function retractedLenIn(s: Spec){
 }
 export function extendedLenIn(s: Spec){ return retractedLenIn(s) + s.stroke_in; }
 
-// — volumes & masse
+// — volumes & masse (géométrie simplifiée mais “propre”)
 function cylVol(r: number, h: number){ return Math.PI * r * r * h; }
 function ringVol(ro: number, ri: number, h: number){ return Math.PI * (ro*ro - ri*ri) * h; }
 function boxVol(dx: number, dy: number, dz: number){ return Math.max(0,dx)*Math.max(0,dy)*Math.max(0,dz); }
 
+// models.front.ts — remplacer computeMaterialVolumeM3() et ajouter derivedWithAcc()
 
 export function computeMaterialVolumeM3(spec: Spec, acc: Record<string, boolean> = {}) {
   const inch = INCH;

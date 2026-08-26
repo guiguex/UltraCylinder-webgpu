@@ -26,6 +26,7 @@ export const SERIES_DB = {
     HTH: { min_retracted_extra: 11 },
     HCL: { min_retracted_extra: 10 },
     HBU: { min_retracted_extra: 12 },
+    // alias UI existants (tes <select> utilisent HC/HD)
     HC: { min_retracted_extra: 10 },
     HD: { min_retracted_extra: 11 },
 };
@@ -38,10 +39,11 @@ export function retractedLenIn(s) {
     return s.stroke_in + extra;
 }
 export function extendedLenIn(s) { return retractedLenIn(s) + s.stroke_in; }
-// — volumes & masse
+// — volumes & masse (géométrie simplifiée mais “propre”)
 function cylVol(r, h) { return Math.PI * r * r * h; }
 function ringVol(ro, ri, h) { return Math.PI * (ro * ro - ri * ri) * h; }
 function boxVol(dx, dy, dz) { return Math.max(0, dx) * Math.max(0, dy) * Math.max(0, dz); }
+// models.front.ts — remplacer computeMaterialVolumeM3() et ajouter derivedWithAcc()
 export function computeMaterialVolumeM3(spec, acc = {}) {
     const inch = INCH;
     const bore_R = spec.bore_in * 0.5 * inch;

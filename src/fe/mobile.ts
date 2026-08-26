@@ -32,8 +32,10 @@ if (isMobileUI) {
 		if (headers.length === 0) return;
 
 		headers.forEach((h, i) => {
+			// Crée <details> + <summary> + conteneur
 			const det = document.createElement("details");
 			det.className = "acc"; // pour le CSS
+			// Ouvert par défaut si c'est le premier H2 (Série & Dimensions)
 			if (i === 0) det.open = true;
 
 			const sum = document.createElement("summary");
@@ -52,6 +54,8 @@ if (isMobileUI) {
 				n = next;
 			}
 			det.appendChild(body);
+
+			// Insère <details> à la place du H2
 			card.insertBefore(det, h);
 			h.remove();
 		});
@@ -119,9 +123,14 @@ if (isMobileUI) {
       const step = Number(input.step || "1");
       const min = input.min === "" ? -Infinity : Number(input.min);
       const max = input.max === "" ? Infinity : Number(input.max);
+
+      // accepte "1,25" saisi par l'utilisateur
       const cur = Number((input.value || "0").replace(",", ".")) || 0;
 
       let next = cur + delta;
+      // Si tu veux arrondir au step :
+      // next = Math.round(next / step) * step;
+
       if (Number.isFinite(min)) next = Math.max(min, next);
       if (Number.isFinite(max)) next = Math.min(max, next);
 

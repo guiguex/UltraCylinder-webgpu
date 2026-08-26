@@ -1,0 +1,25 @@
+# UltraCylinder WebGL — docker-compose
+# Use: docker compose up -d
+# Note: pas de service cloudflared ici — ton tunnel Cloudflare est déjà
+# actif ailleurs et route vers ce container via sa propre config.
+services:
+  ultracylinder:
+    build: .
+    container_name: ultracylinder-webgl
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      ULTRA_PORT: ${ULTRA_PORT:-8123}
+      ULTRA_HOST: 0.0.0.0
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+
+    ports:
+      # Exposé seulement sur loopback. Ton tunnel externe (déjà actif)
+      # accède au service via le réseau Docker interne.
+      - "127.0.0.1:${ULTRA_PORT:-8123}:8123"
+    healthcheck:
+      test: ["CMD-SHELL", "bun -e \"fetch('http://127.0.0.1:8123/api/meta').then(r=>r.ok?process.exit(0):process.exit(1)).catch(()=>process.exit(1))\""]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3

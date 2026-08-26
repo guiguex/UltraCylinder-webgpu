@@ -7,7 +7,6 @@ type BuildResult = {
 
 
 import { derived as computeDerived, SERIES_UI, MATERIALS, getBores, getDefaultRodFor  } from "./models.front.js";
-import { initExportUI, exportNXJSON, savePreset, SCENE_UNIT_PER_INCH } from "./export.js";
 
 
 import "./api.js";
@@ -24,9 +23,7 @@ type Acc = {
   base_clevis:boolean; base_trunnion:boolean; rod_eye:boolean; rod_clevis:boolean;
 };
 type Meshes = BuildResult & {
-  baseClevis?:any; baseTrunnion?:any; baseCrossTube?:any;
-  rodClevis?:any; rodEyeReal?:any; portNPT?:any; portsOrb90?:any; 
-	portSAEFlange?:any; greaseZerk?:any; sensorTop?:any;
+  baseClevis?:any; baseTrunnion?:any; rodClevis?:any; portNPT?:any; portsOrb90?:any; sensorTop?:any;
 };
 
 const DB: {
@@ -205,13 +202,6 @@ function bindUI(){
     S.spec.material_density_kg_m3 = rho;
     renderDerived();
   });
-	
-  initExportUI({
-    getSpec: () => S.spec,
-    getAcc:  () => S.acc,
-    getMeta: () => S.meta
-  });	
-	
 }
 
 function initScene(){
@@ -259,7 +249,7 @@ function rebuild(){
   const scene = S.scene!;
   const { assembly, body, rod, eye, meta } = build(scene, S.spec);
   S.meshes = { assembly, body, rod, eye }; 
-	if (S.meshes.eye) showNode(S.meshes.eye, false);
+	if (S.meshes.eye) (S.meshes.eye as any).setEnabled(false);
 
 	S.meta = meta;
   const [r,g,b] = S.spec.color_rgb;
@@ -386,28 +376,21 @@ function rebuild(){
 	// ---------- ROD : Œil disque + bague bronze
 	const rodEyeReal = new BABYLON.TransformNode("rodEyeReal", sceneU);
 	(function(){
-		// Dimensionné selon la TIGE (rodU) et le PIN (pinU), pas selon le fût
-		const rodU  = S.spec.rod_in * IN2U;
-		const ro = Math.max(rodU * 1.65, pinU * 0.95);        // rayon extérieur cible
-		const ri = Math.max(rodU * 0.80, pinU * 0.70);        // rayon intérieur (pour l’insert)
-		const t  = Math.max(rodU * 1.00, rOut * 0.40);        // épaisseur (axe de la tige)
-
+		const t = rOut*0.85, ro=rOut*0.42, ri=rOut*0.22;
 		const eye = ringCyl("rodEye", t, ro, ri, steel);
 		eye.parent = rodEyeReal; addCaster(eye);
-
-		const bush = BABYLON.MeshBuilder.CreateCylinder(
-			"rodBush", { height: t * 0.9, diameter: ri * 1.6, tessellation: 32 }, sceneU
-		);
-		bush.parent = rodEyeReal; bush.material = bronze;
-
-		// rattachement + méta pour redimensionnement dynamique
-		rodEyeReal.parent = assembly;
-		rodEyeReal.metadata = { ro0: ro, t0: t };
+		const bush = BABYLON.MeshBuilder.CreateCylinder("rodBush",{height:t*0.9, diameter:ri*1.6, tessellation:32}, sceneU);
+		bush.parent = rodEyeReal; bush.material=bronze;
 	})();
-	showNode(rodEyeReal, false); // éteint le groupe par défaut
 
-
-
+	// ---------- ROD : Œil sphérique
+	const rodEyeSpherical = new BABYLON.TransformNode("rodEyeSpherical", sceneU);
+	(function(){
+		const t=rOut*0.9, ro=rOut*0.46, ri=rOut*0.24;
+		const body = ringCyl("seBody", t, ro, ri, steel); body.parent=rodEyeSpherical; addCaster(body);
+		const ball = BABYLON.MeshBuilder.CreateSphere("seBall",{diameter:ri*1.8, segments:32}, sceneU);
+		ball.parent=rodEyeSpherical; ball.material=steel;
+	})();
 
 	// ---------- PORT : bossage NPT + hex
 	const portNPT = new BABYLON.TransformNode("portNPT", sceneU);
@@ -459,6 +442,9 @@ function rebuild(){
 		[body,ring].forEach(addCaster);
 	})();
 
+	// ---------- GRAISSEUR
+	// ---------- GRAISSEUR (aligné sur la génératrice du fût)
+	// ---------- GRAISSEUR (aligné sur la génératrice du fût)
 	const greaseZerk = new BABYLON.TransformNode("greaseZerk", sceneU);
 	(function(){
 		// géo
@@ -490,18 +476,16 @@ function rebuild(){
 	// ----- rattachement, masquage initial
 	Object.assign(S.meshes, {
 		baseClevis, baseTrunnion, baseCrossTube,
-		rodClevis, rodEyeReal, portNPT, portsOrb90, portSAEFlange, sensorTop, greaseZerk
+		rodClevis, rodEyeSpherical: rodEyeSpherical, // nom explicite
+		portNPT, portsOrb90, portSAEFlange, sensorTop, greaseZerk
 	});
-	// IMPORTANT : TransformNode → éteindre récursivement
-	[baseClevis, baseTrunnion, baseCrossTube, rodClevis,
-	 rodEyeReal, portNPT, portsOrb90, portSAEFlange, sensorTop, greaseZerk]
-		.forEach((n:any)=> n && showNode(n, false));
-
+	[baseClevis, baseTrunnion, baseCrossTube, rodClevis, rodEyeSpherical, portNPT, portsOrb90, portSAEFlange, sensorTop, greaseZerk]
+		.forEach((n:any)=> n.setEnabled(false));
 
   assembly.rotation.x = Math.PI/2;
   S.meta = meta;
 
-  //updateMeshes();
+  updateMeshes();
   updateAccessoriesVisibility();
   updateHUD(); updatePortPinWp(); renderDerived(); updateDimHud();
 
@@ -551,32 +535,13 @@ function updateMeshes(){
 
   updateRod({rod, eye}, S.meta!, S.spec);
 
-  const rodHalf = rod.getBoundingInfo().boundingBox.extendSize.y;
-  const eyeHalf = eye.getBoundingInfo().boundingBox.extendSize.y;
-  const yEnd = rod.position.y + rodHalf + (eyeHalf * 0.6);
-
-	const M = S.meshes as Meshes;
-	if (M.rodClevis) M.rodClevis.position.y = yEnd;
-
-	if (M.rodEyeReal) {
-		const bbEye = eye.getBoundingInfo().boundingBox.extendSize; 
-		const ro0 = M.rodEyeReal.metadata?.ro0 || 1; 
-		const t0  = M.rodEyeReal.metadata?.t0  || 1; 
-
-		const targetOuter = bbEye.x; 
-		const targetThick = bbEye.y * 2; 
-
-		const sx = targetOuter / ro0;
-		const sy = targetThick / t0; 
-
-		M.rodEyeReal.scaling = new BABYLON.Vector3(sx, sy, sx);
-		M.rodEyeReal.position.y = yEnd;
-	}
-
-	updateDimHud();
-
+  if ((S.meshes as Meshes).rodClevis) {
+    const rodHalf = rod.getBoundingInfo().boundingBox.extendSize.y;
+    const eyeHalf = eye.getBoundingInfo().boundingBox.extendSize.y;
+    (S.meshes as Meshes).rodClevis!.position.y = rod.position.y + rodHalf + (eyeHalf * 0.6);
+  }
+  updateDimHud();
 }
-
 
 function showNode(node:any, on:boolean){
   if (!node) return;
@@ -589,22 +554,17 @@ function showNode(node:any, on:boolean){
 }
 function updateAccessoriesVisibility(){
   const a = S.acc, M = S.meshes as Meshes;
-
-  showNode(M.rodEyeReal,       !!a.rod_eye    && !a.rod_clevis);
-  showNode(M.rodClevis,        !!a.rod_clevis && !a.rod_eye);
-  showNode(M.eye,              false); 
-
+  showNode(M.eye,          !!a.rod_eye       && !a.rod_clevis);
+  showNode(M.rodClevis,    !!a.rod_clevis    && !a.rod_eye);
   showNode(M.baseClevis,   !!a.base_clevis   && !a.base_trunnion);
   showNode(M.baseTrunnion, !!a.base_trunnion && !a.base_clevis);
   showNode(M.portNPT,      !!a.port_npt);
   showNode(M.portsOrb90,   !!a.ports_orb_90);
   showNode(M.sensorTop,    !!a.sensor_top);
-
-  updateMeshes();
-  renderDerived();
-  updateDimHud();
+	updateMeshes();
+	renderDerived();
+	updateDimHud();	
 }
-
 
 function fitCameraToAssembly(margin = 1.6){
   const node = (S.meshes as Meshes).assembly; if (!node) return;
@@ -640,6 +600,7 @@ function spin(input: NumInput, delta: number): void {
                      isFinite(max) ? max : Infinity);
   const decs = Math.max((input.step.split(".")[1]?.length || 0), 3);
   input.value = String(Number(next.toFixed(decs)));
+  // NE PAS émettre "change" ici → évite le double tir
   input.dispatchEvent(new Event("input", { bubbles: true }));
 }
 

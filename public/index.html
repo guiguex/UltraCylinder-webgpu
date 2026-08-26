@@ -28,8 +28,6 @@
     <div id="hud" class="muted"></div>
     <div id="topbar-actions"></div> <!-- Preact montera ici -->
   </header>
-  <aside id="drawer" class="drawer" x-show="open" x-transition.opacity @click.self="open=false">
-  </aside>
   <main class="layout">
     <!-- Colonne paramètres -->
     <section class="card">
@@ -63,7 +61,7 @@
       </div>
 
 
-	  <div class="row tree">
+	  <div class="row two">
 	    <div>
 		  <div class="range-row">
 			<label>Extension de tige</label>
@@ -97,14 +95,8 @@
 
     <!-- Dérivés -->
     <section class="card">
-			<div>
-				<h2 class="sec">Dérivés & Dimensions</h2>
-				<div id="derived" class="mono" role="status" aria-live="polite"></div>
-			</div>
-			<div class="nxctl" style="display:flex; gap:.7rem; align-items:center;">
-				<button id="btnSavePreset" type="button" class="btn">Save preset</button>
-				<button id="btnExportJSON" type="button" class="btn">Export JSON (NX)</button>
-			</div>			
+      <h2 class="sec">Dérivés & Dimensions</h2>
+      <div id="derived" class="mono" role="status" aria-live="polite"></div>
     </section>
 
     <!-- Viewer -->
@@ -132,7 +124,7 @@
   <script defer src="./mobile.js"></script>
   <script>
     // Active le SW seulement quand on est en HTTP/HTTPS (PWA web)
-    const isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());	
+    const isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
     if (!isNative && 'serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
       navigator.serviceWorker.register("./sw.js").catch(console.error);
     }

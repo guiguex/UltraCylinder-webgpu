@@ -1,3 +1,6 @@
+// Ce fichier est un module (car on exporte des types), donc
+// toutes les variables globales doivent être déclarées dans `declare global`.
+
 export type Series = 'HC' | 'HD';
 
 export interface Spec {

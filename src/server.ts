@@ -1,7 +1,7 @@
 // src/server.ts — UltraCylinder server (Bun + Elysia) : /api/meta, /api/state, /api/derived, /api/frame (PNG), /api/cam/*
 
 import { Elysia } from 'elysia';
-import staticPlugin from '@elysiajs/static';
+import staticPlugin from '@elysiajs/static'; // unused mais gardé pour compat future
 import cors from '@elysiajs/cors';
 import { createCanvas } from '@napi-rs/canvas';
 import { syncWithSeries, derived, CylinderSpec, SERIES_DB, MATERIALS } from './models';
@@ -54,10 +54,24 @@ const in_to_m = 0.0254;
 
 const app = new Elysia();
 app.use(cors());
-app.use(staticPlugin({ assets: 'public', prefix: '/' }));
 
-// Root → index.html (obligatoire pour l’embed Sciter)
-app.get('/', () => Bun.file('public/index.html'));
+// Static serving manuel (staticPlugin désactivé dans cet env)
+async function serveStatic(path: string): Promise<Response> {
+  const rel = path === '/' || path === '' ? '/index.html' : path;
+  const filePath = `public${rel}`;
+  const file = Bun.file(filePath);
+  if (await file.exists()) {
+    return new Response(file, {
+      headers: { 'Cache-Control': 'public, max-age=3600' },
+    });
+  }
+  // SPA fallback : sert index.html
+  return new Response(Bun.file('public/index.html'), {
+    headers: { 'Content-Type': 'text/html;charset=utf-8' },
+  });
+}
+
+app.get('/*', async ({ request }) => serveStatic(new URL(request.url).pathname));
 
 // --- META / STATE
 app.get('/api/meta', () => ({ series_db: SERIES_DB, materials: MATERIALS }));
@@ -161,6 +175,7 @@ app.post('/api/cam/zoom', async ({ request }) => {
 
 // Lancement
 const PORT = Number(Bun.env.ULTRA_PORT ?? 8123);
-app.listen({ port: PORT, hostname: '127.0.0.1' }, () => {
-  console.log(`UltraCylinder (Bun/Elysia, /api/frame OK) http://127.0.0.1:${PORT}/`);
+app.listen({ port: PORT, hostname: Bun.env.ULTRA_HOST ?? '0.0.0.0' }, () => {
+  const host = Bun.env.ULTRA_HOST ?? '0.0.0.0';
+  console.log(`UltraCylinder (Bun/Elysia, /api/frame OK) http://${host}:${PORT}/`);
 });

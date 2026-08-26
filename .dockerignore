@@ -1,0 +1,23 @@
+# .dockerignore — UltraCylinder WebGL
+node_modules
+.git
+.github
+*.log
+*.md
+!README.md
+android/
+ios/
+*.exe
+*.bat
+*.command
+*.spec
+*.config.ts
+captures/
+dist-test/
+.dockerignore
+Dockerfile
+README.md
+SECURITY.md
+ROADMAP.md
+docs/
+public/captures/
