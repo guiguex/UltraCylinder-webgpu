@@ -1,0 +1,3 @@
+# _redirects — Pages redirect rules
+# SPA fallback: tout chemin inconnu → /index.html (gère le routing client).
+/*    /index.html   200

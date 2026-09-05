@@ -1,0 +1,53 @@
+{
+  "session_id": "deploy-ultracylinder-cloudflare",
+  "started_at": "2026-09-04T00:00:00Z",
+  "iteration": 0,
+  "observe": {
+    "target_project": "D:\\Applications\\webapp\\UltraCylinder-webgpu",
+    "stack": {
+      "backend": "Bun + Elysia",
+      "frontend": "Preact + Alpine.js + Vite",
+      "native_dep": "@napi-rs/canvas (Skia native binding)",
+      "deploy_targets": "Wails (desktop), Capacitor (mobile), PWA (web)"
+    },
+    "static_assets": {
+      "public/index.html": true,
+      "public/app.js": 30338,
+      "public/models.front.js": 7062,
+      "public/parts.js": 3805,
+      "public/server.js": 1356203,
+      "public/skia.win32-x64-msvc-6e2gvch6.node": 27294720,
+      "other_static": ["style.css", "mobile.css", "sw.js", "manifest.webmanifest", "icons/*"]
+    },
+    "wrangler_installed": "4.128.0",
+    "wrangler_auth": "OAuth Token (g.meingan@gmail.com)",
+    "client_side_calc": true,
+    "notes": "Frontend fait tous les calculs (models.front.js, parts.js). API backend utilisée uniquement pour persistance état (/api/state, /api/meta). Skia /api/frame est spécifique serveur."
+  },
+  "orient": {
+    "constraints": [
+      "@napi-rs/canvas (Skia) incompatible Cloudflare Workers",
+      "Elysia + Bun.file incompatibles Workers runtime",
+      "DOM/Canvas Skia API nécessite WASM (cf-wasm/photon) — non requis car UI 3D Babylon.js côté client"
+    ],
+    "decision": "Cloudflare Pages (static + Functions)",
+    "rationale": "Frontend autonome (calculs client). Pages Functions pour /api/* JSON (état). Skia /api/frame abandonné (UI Babylon.js suffit)."
+  },
+  "decide": {
+    "platform": "Cloudflare Pages",
+    "project_name": "ultracylinder",
+    "custom_domain": "ultracylinder.guig.dev",
+    "build_output": "public/ (sans server.js, sans skia.*.node)",
+    "functions": [
+      "functions/api/meta.ts",
+      "functions/api/state.ts",
+      "functions/api/derived.ts"
+    ]
+  },
+  "act": [],
+  "verify": {
+    "deployed_url": null,
+    "dns_verified": false,
+    "http_status": null
+  }
+}

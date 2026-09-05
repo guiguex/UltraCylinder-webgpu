@@ -7,3 +7,4 @@ capacitor.config.ts
 /node_modules
 *.lock
 public/skia.win32-x64-msvc-6e2gvch6.node
+/_dist
